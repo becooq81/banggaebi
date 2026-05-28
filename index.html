@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>방깨비 - 방탈출 모임 플래너</title>
+<style>
+:root {
+  --color-primary: #7C3AED;
+  --color-primary-hover: #5B21B6;
+  --color-primary-2: #B47CFF;
+  --color-accent: #06FFA5;
+  --color-cyan: #00E5FF;
+  --color-magenta: #FF4DCD;
+  --color-bg: #0A0717;
+  --color-bg-2: #14092B;
+  --color-surface: #1A1230;
+  --color-surface-2: #261A45;
+  --color-text: #F3F0FF;
+  --color-text-secondary: #A89FCC;
+  --color-border: rgba(124, 58, 237, 0.3);
+  --color-border-strong: rgba(124, 58, 237, 0.55);
+  --color-danger: #DC2626;
+  --color-warning: #F59E0B;
+  --color-success: #10B981;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-glow: 0 0 24px rgba(124, 58, 237, 0.45);
+  --shadow-glow-cyan: 0 0 24px rgba(6, 255, 165, 0.35);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.35);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.45);
+  --transition: 0.2s ease;
+  --grad-primary: linear-gradient(135deg, #7C3AED 0%, #9333EA 50%, #06FFA5 100%);
+  --grad-mystic: linear-gradient(135deg, #7C3AED, #00E5FF);
+  --grad-horror: linear-gradient(135deg, #2A0A0A, #DC2626);
+  --grad-fantasy: linear-gradient(135deg, #4C1D95, #F59E0B);
+  --grad-sf: linear-gradient(135deg, #0E7490, #00E5FF);
+  --grad-mystery: linear-gradient(135deg, #1E1B4B, #7C3AED);
+  --grad-adventure: linear-gradient(135deg, #065F46, #06FFA5);
+  --grad-detective: linear-gradient(135deg, #1F2937, #A89FCC);
+  --grad-default: linear-gradient(135deg, #4C1D95, #06B6D4);
+  --grad-title: linear-gradient(135deg, #B47CFF 0%, #7C3AED 35%, #00E5FF 75%, #06FFA5 100%);
+}
+
+/* === Genre card top banners (set --card-top, ready for JS to add class) === */
+.card-genre-horror     { --card-top: linear-gradient(135deg, #7f1d1d, #1a0505); }
+.card-genre-mystery    { --card-top: linear-gradient(135deg, #1e1b4b, #312e81); }
+.card-genre-fantasy    { --card-top: linear-gradient(135deg, #4a1d96, #78350f); }
+.card-genre-adventure  { --card-top: linear-gradient(135deg, #064e3b, #065f46); }
+.card-genre-romance    { --card-top: linear-gradient(135deg, #831843, #500724); }
+.card-genre-scifi      { --card-top: linear-gradient(135deg, #0c4a6e, #0891b2); }
+.card-genre-thriller   { --card-top: linear-gradient(135deg, #292524, #44403c); }
+.card-genre-detective  { --card-top: linear-gradient(135deg, #1f2937, #4b5563); }
+.card-genre-sf         { --card-top: linear-gradient(135deg, #0c4a6e, #0891b2); }
+.card-genre-default    { --card-top: linear-gradient(135deg, #4C1D95, #7C3AED); }
+body.light-mode {
+  --color-bg: #FAF7FF;
+  --color-bg-2: #F0EAFF;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F0EAFF;
+  --color-text: #1E1535;
+  --color-text-secondary: #5B4B7D;
+  --color-border: rgba(124, 58, 237, 0.2);
+  --color-border-strong: rgba(124, 58, 237, 0.45);
+  --shadow-md: 0 4px 16px rgba(124,58,237,0.08);
+  --shadow-lg: 0 10px 40px rgba(124,58,237,0.18);
+  --shadow-glow: 0 0 24px rgba(124, 58, 237, 0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* Atmospheric background — radial nebula gradients + starfield */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -2;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(124, 58, 237, 0.22), transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(0, 229, 255, 0.16), transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(6, 255, 165, 0.10), transparent 55%);
+  transition: opacity var(--transition);
+}
+body.light-mode::before { opacity: 0.4; }
+
+/* Starfield layer */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background-image:
+    radial-gradient(1px 1px at 12% 8%, rgba(255,255,255,0.9), transparent),
+    radial-gradient(1px 1px at 24% 32%, rgba(180,124,255,0.8), transparent),
+    radial-gradient(1px 1px at 38% 12%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1.5px 1.5px at 52% 48%, rgba(0,229,255,0.7), transparent),
+    radial-gradient(1px 1px at 65% 22%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1.5px 1.5px at 76% 64%, rgba(180,124,255,0.7), transparent),
+    radial-gradient(1px 1px at 88% 18%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(1px 1px at 8%  72%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1px 1px at 31% 84%, rgba(0,229,255,0.6), transparent),
+    radial-gradient(1px 1px at 58% 88%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1px 1px at 94% 80%, rgba(180,124,255,0.6), transparent),
+    radial-gradient(1px 1px at 42% 64%, rgba(255,255,255,0.5), transparent);
+  animation: twinkle 6s ease-in-out infinite;
+  opacity: 0.7;
+}
+body.light-mode::after { display: none; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+/* Shooting star (subtle) */
+.shooting-star {
+  position: fixed; top: -20px; left: -20px;
+  width: 120px; height: 1px; pointer-events: none; z-index: -1;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), rgba(0,229,255,0.7));
+  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.8));
+  opacity: 0;
+  animation: shoot 9s linear infinite;
+}
+.shooting-star:nth-child(2) { animation-delay: 4s; animation-duration: 11s; }
+.shooting-star:nth-child(3) { animation-delay: 7s; animation-duration: 13s; }
+@keyframes shoot {
+  0% { transform: translate(-10vw, -10vh) rotate(20deg); opacity: 0; }
+  3% { opacity: 1; }
+  10% { transform: translate(60vw, 50vh) rotate(20deg); opacity: 0; }
+  100% { transform: translate(60vw, 50vh) rotate(20deg); opacity: 0; }
+}
+body.light-mode .shooting-star { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  body::after, .shooting-star { animation: none !important; }
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; }
+a { color: var(--color-accent); text-decoration: none; }
+img { max-width: 100%; }
+
+/* HEADER */
+#app-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(15, 10, 30, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+}
+body.light-mode #app-header { background: rgba(250, 247, 255, 0.85); }
+.brand {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 800; font-size: 18px; cursor: pointer;
+  letter-spacing: -0.02em;
+}
+.brand-logo {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: radial-gradient(circle at 30% 30%, #B47CFF, var(--color-primary) 55%, #1E1B4B 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: var(--shadow-glow), inset 0 0 8px rgba(0,0,0,0.25);
+  animation: float 6s ease-in-out infinite;
+}
+.brand span {
+  background: linear-gradient(135deg, var(--color-primary-2), var(--color-cyan));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo { animation: none !important; }
+}
+.nav-desktop {
+  display: flex; gap: 4px; align-items: center;
+}
+.nav-desktop a {
+  color: var(--color-text-secondary);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 500; font-size: 14px;
+  transition: background var(--transition), color var(--transition);
+}
+.nav-desktop a:hover { background: var(--color-surface-2); color: var(--color-text); }
+.nav-desktop a.active { color: var(--color-text); background: var(--color-surface-2); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; color: var(--color-text-secondary);
+  transition: background var(--transition), color var(--transition);
+}
+.icon-btn:hover { background: var(--color-surface-2); color: var(--color-text); }
+.notif-badge {
+  position: absolute; top: 6px; right: 6px;
+  min-width: 16px; height: 16px; border-radius: 8px;
+  background: var(--color-danger); color: white;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 4px;
+  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+  animation: badge-ring 1.6s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notif-badge { animation: none !important; }
+}
+
+/* MAIN */
+main { padding: 24px 20px 100px; max-width: 1280px; margin: 0 auto; }
+.page { display: none; animation: fade-in 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(124, 58, 237, 0); }
+}
+@keyframes heart-bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.4); }
+  60% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+/* === New micro-interaction keyframes === */
+@keyframes cyber-pulse {
+  0%, 100% { box-shadow: 0 0 5px #7C3AED, 0 0 10px #7C3AED; }
+  50% { box-shadow: 0 0 20px #7C3AED, 0 0 40px #06FFA5; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+@keyframes modal-enter {
+  from { transform: scale(0.85) translateY(20px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes title-glow {
+  0%, 100% { filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.55)) drop-shadow(0 0 24px rgba(0, 229, 255, 0.25)); }
+  50%      { filter: drop-shadow(0 0 18px rgba(124, 58, 237, 0.75)) drop-shadow(0 0 36px rgba(0, 229, 255, 0.45)); }
+}
+@keyframes badge-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  70%  { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+@keyframes tab-bounce {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-4px) scale(1.15); }
+  70%  { transform: translateY(1px) scale(0.95); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes heart-particle {
+  0%   { opacity: 0; transform: translate(-50%, 0) scale(0.4); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--hx, -50%), var(--hy, -60px)) scale(1.1); }
+}
+@keyframes hero-particle-drift {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0.0; }
+  10%  { opacity: 0.55; }
+  50%  { opacity: 0.9; }
+  100% { transform: translate3d(var(--px, 30px), var(--py, -120px), 0); opacity: 0; }
+}
+/* COMMON BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: var(--radius-md);
+  font-weight: 600; font-size: 14px;
+  transition: all var(--transition);
+  min-height: 44px; min-width: 44px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary), #9333EA);
+  color: white;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.6);
+}
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.btn-secondary:hover { background: var(--color-surface); border-color: var(--color-primary); }
+.btn-ghost { color: var(--color-text-secondary); padding: 8px 12px; }
+.btn-ghost:hover { color: var(--color-text); background: var(--color-surface-2); }
+.btn-danger { background: var(--color-danger); color: white; }
+
+/* FORM ELEMENTS */
+.input, .textarea, .select {
+  width: 100%; padding: 12px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text); font-size: 14px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.input:focus, .textarea:focus, .select:focus {
+  outline: none; border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+.textarea { resize: vertical; min-height: 80px; }
+label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--color-text-secondary); }
+.form-group { margin-bottom: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.error-text { color: var(--color-danger); font-size: 12px; margin-top: 4px; }
+
+/* CARD */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+.card:hover { border-color: var(--color-primary); }
+
+/* HOME PAGE */
+.hero {
+  text-align: center; padding: 72px 20px 48px;
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+/* Hero atmospheric particle / starfield overlay */
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(2px 2px at 15% 22%, rgba(180,124,255,0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 32% 70%, rgba(0,229,255,0.8), transparent 60%),
+    radial-gradient(1px 1px at 50% 18%, rgba(255,255,255,0.85), transparent 60%),
+    radial-gradient(2px 2px at 68% 60%, rgba(124,58,237,0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 82% 28%, rgba(6,255,165,0.75), transparent 60%),
+    radial-gradient(1px 1px at 90% 78%, rgba(255,255,255,0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 8% 80%, rgba(180,124,255,0.7), transparent 60%),
+    radial-gradient(1px 1px at 42% 88%, rgba(0,229,255,0.6), transparent 60%);
+  animation: star-twinkle 4.5s ease-in-out infinite;
+  opacity: 0.85;
+}
+/* Hero radial nebula glow */
+.hero::after {
+  content: ""; position: absolute; inset: -10% -5%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(124, 58, 237, 0.20), transparent 55%),
+    radial-gradient(ellipse at 75% 60%, rgba(0, 229, 255, 0.16), transparent 55%);
+  filter: blur(8px);
+}
+body.light-mode .hero::before { opacity: 0.4; }
+body.light-mode .hero::after  { opacity: 0.6; }
+
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  padding: 6px 12px; margin-bottom: 18px;
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  border-radius: 999px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 52px); font-weight: 800;
+  background: var(--grad-title);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 14px; letter-spacing: -0.03em;
+  line-height: 1.15;
+  animation: title-glow 4s ease-in-out infinite;
+}
+.hero-brand {
+  font-size: clamp(40px, 8vw, 76px);
+  font-weight: 900;
+  background: var(--grad-title);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  letter-spacing: -0.04em;
+  display: inline-block;
+}
+.hero p {
+  color: var(--color-text-secondary); font-size: clamp(14px, 2.5vw, 18px);
+  max-width: 600px; margin: 0 auto 28px;
+}
+.hero .hero-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 6px;
+  padding: 14px 26px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--color-primary), #9333EA 60%, #06FFA5);
+  color: white; font-weight: 700; font-size: 15px;
+  box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.6);
+  animation: cyber-pulse 2.4s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+.hero .hero-cta:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .hero h1, .hero::before, .hero .hero-cta { animation: none !important; }
+}
+.feature-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px; margin-top: 40px;
+}
+.feature-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: center;
+  transition: transform 0.25s ease, border-color var(--transition), box-shadow 0.25s ease;
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-primary);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35), 0 0 18px rgba(124, 58, 237, 0.35);
+}
+.feature-card .icon {
+  font-size: 36px; margin-bottom: 12px;
+  display: inline-block;
+  filter: drop-shadow(0 4px 12px rgba(124, 58, 237, 0.45));
+  animation: float 5s ease-in-out infinite;
+}
+.feature-card:nth-child(2) .icon { animation-delay: 0.8s; }
+.feature-card:nth-child(3) .icon { animation-delay: 1.6s; }
+.feature-card h3 {
+  font-size: 16px; margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--color-primary-2), var(--color-cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.feature-card p { color: var(--color-text-secondary); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .feature-card .icon { animation: none !important; }
+}
+
+.create-meeting-form {
+  max-width: 560px; margin: 0 auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-md), 0 0 24px rgba(124, 58, 237, 0.18);
+  position: relative;
+}
+/* Cyber-pulse on the primary "모임 만들기" submit button */
+#create-meeting-submit {
+  animation: cyber-pulse 2.6s ease-in-out infinite;
+  position: relative;
+}
+#create-meeting-submit:hover { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) {
+  #create-meeting-submit { animation: none !important; }
+}
+.create-meeting-form h2 { margin-bottom: 8px; font-size: 22px; }
+.create-meeting-form .subtitle { color: var(--color-text-secondary); margin-bottom: 24px; font-size: 14px; }
+
+.recent-meetings-list { margin-top: 32px; }
+.recent-meetings-list h3 { margin-bottom: 12px; font-size: 16px; color: var(--color-text-secondary); }
+.recent-meeting-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  margin-bottom: 8px; cursor: pointer;
+  transition: border-color var(--transition);
+}
+.recent-meeting-item:hover { border-color: var(--color-primary); }
+
+/* MEETING PAGE */
+.meeting-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
+}
+.meeting-header h1 {
+  font-size: 26px; font-weight: 800; margin-bottom: 4px;
+  position: relative; padding-left: 14px;
+  letter-spacing: -0.02em;
+}
+.meeting-header h1::before {
+  content: ""; position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 5px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-cyan));
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.55);
+}
+.meeting-header .description { color: var(--color-text-secondary); font-size: 14px; }
+.meeting-meta { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; font-size: 13px; color: var(--color-text-secondary); }
+.meeting-grid {
+  display: grid; grid-template-columns: 1fr; gap: 20px;
+}
+@media (min-width: 1024px) { .meeting-grid { grid-template-columns: 2fr 1fr; } }
+
+/* CALENDAR */
+.calendar-wrap {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 20px;
+}
+.calendar-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.calendar-nav h3 { font-size: 16px; }
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+}
+.cal-day-header {
+  text-align: center; padding: 6px 0; font-size: 11px; font-weight: 600;
+  color: var(--color-text-secondary); text-transform: uppercase;
+}
+.cal-day {
+  aspect-ratio: 1; min-height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500;
+  background: var(--color-surface-2);
+  border: 1px solid transparent;
+  transition: all var(--transition);
+  position: relative;
+}
+.cal-day.empty { background: transparent; }
+.cal-day.disabled { opacity: 0.3; cursor: not-allowed; }
+.cal-day.in-range { cursor: pointer; }
+.cal-day.in-range:hover { border-color: var(--color-primary); }
+.cal-day.selected { background: var(--color-primary); color: white; }
+.cal-day.all-available {
+  background: var(--color-primary); color: white;
+  animation: pulse-glow 2s infinite;
+}
+.cal-day.partial-available {
+  background: rgba(124, 58, 237, 0.35); color: var(--color-text);
+}
+.cal-day .count-badge {
+  font-size: 10px; opacity: 0.85; margin-top: 2px;
+}
+
+.participants-section, .matched-themes-section {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 20px; margin-top: 16px;
+}
+.section-title {
+  font-size: 16px; font-weight: 800; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+  position: relative;
+  padding-left: 14px;
+  letter-spacing: -0.01em;
+}
+/* Decorative vertical purple bar */
+.section-title::before {
+  content: ""; position: absolute; left: 0; top: 2px; bottom: 2px;
+  width: 4px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-cyan));
+  box-shadow: 0 0 8px rgba(124, 58, 237, 0.55);
+}
+/* Optional gradient text effect — opt-in via class to avoid clipping emojis */
+.section-title-grad {
+  background: linear-gradient(135deg, var(--color-primary-2), var(--color-cyan));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.participant-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; background: var(--color-surface-2);
+  border-radius: 20px; font-size: 13px; margin: 0 6px 6px 0;
+}
+.participant-chip .avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 11px;
+}
+
+.matched-theme-item {
+  padding: 12px; background: var(--color-surface-2);
+  border-radius: var(--radius-md); margin-bottom: 8px;
+  cursor: pointer; transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  border: 1px solid transparent;
+  position: relative;
+}
+.matched-theme-item::before {
+  content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+  width: 3px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-cyan));
+  opacity: 0; transition: opacity var(--transition);
+}
+.matched-theme-item:hover {
+  border-color: var(--color-primary);
+  transform: translateX(2px);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+.matched-theme-item:hover::before { opacity: 1; }
+.matched-theme-item .name { font-weight: 600; font-size: 14px; }
+.matched-theme-item .meta { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.date-badge {
+  display: inline-block; padding: 2px 8px; background: var(--color-primary);
+  color: white; border-radius: 10px; font-size: 11px; margin-right: 4px; margin-top: 6px;
+}
+
+/* THEMES PAGE */
+.themes-layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width: 1024px) { .themes-layout { grid-template-columns: 280px 1fr; } }
+.filter-panel {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 20px;
+  height: fit-content;
+}
+.filter-section { margin-bottom: 20px; }
+.filter-section h4 { font-size: 13px; margin-bottom: 8px; color: var(--color-text-secondary); text-transform: uppercase; }
+.filter-checkbox {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0; cursor: pointer;
+  font-size: 14px;
+}
+.filter-checkbox input { width: 16px; height: 16px; accent-color: var(--color-primary); }
+.range-input { width: 100%; accent-color: var(--color-primary); }
+.range-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+.theme-grid {
+  display: grid; grid-template-columns: 1fr; gap: 16px;
+}
+@media (min-width: 640px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1280px) { .theme-grid { grid-template-columns: repeat(3, 1fr); } }
+.theme-card {
+  --card-top: linear-gradient(135deg, #4C1D95, #7C3AED);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 18px; cursor: pointer;
+  transition: transform 0.25s ease, border-color var(--transition), box-shadow 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  padding-top: 30px; /* leave room for genre banner */
+}
+/* Genre gradient banner header */
+.theme-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px;
+  background: var(--card-top);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  box-shadow: 0 0 18px rgba(124, 58, 237, 0.25);
+}
+.theme-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--color-primary);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.4), 0 0 24px rgba(124, 58, 237, 0.45);
+}
+.theme-card .like-btn {
+  position: absolute; top: 18px; right: 12px;
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 10, 30, 0.65); backdrop-filter: blur(6px);
+  font-size: 18px;
+  transition: transform var(--transition), background var(--transition);
+  z-index: 2;
+}
+.theme-card .like-btn:hover { background: rgba(15, 10, 30, 0.85); transform: scale(1.08); }
+.theme-card .like-btn.liked { color: #FF4D8F; animation: heart-bounce 0.4s ease; }
+/* Heart particles burst — emitted via ::before/::after when .liked just toggled */
+.theme-card .like-btn.liked::before,
+.theme-card .like-btn.liked::after {
+  content: "♥";
+  position: absolute; left: 50%; top: 50%;
+  color: #FF4D8F;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  animation: heart-particle 0.9s ease-out forwards;
+}
+.theme-card .like-btn.liked::before { --hx: -130%; --hy: -90px; animation-delay: 0.02s; }
+.theme-card .like-btn.liked::after  { --hx:   30%; --hy: -75px; animation-delay: 0.08s; }
+.theme-card .company { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.theme-card .theme-name { font-size: 17px; font-weight: 700; margin-bottom: 8px; padding-right: 40px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.tag {
+  font-size: 11px; padding: 3px 10px; border-radius: 10px;
+  background: var(--color-surface-2); color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+/* First tag (primary genre) gets a glow to indicate genre */
+.theme-card .tags .tag:first-child {
+  background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(0,229,255,0.18));
+  color: var(--color-text);
+  border-color: rgba(124,58,237,0.5);
+  box-shadow: 0 0 8px rgba(124, 58, 237, 0.25);
+}
+.theme-card .stats {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  font-size: 12px; color: var(--color-text-secondary); margin-top: 8px;
+}
+.theme-card .stat { display: flex; align-items: center; gap: 4px; }
+/* "Skull" themed difficulty: the JS still emits ★ chars, but we restyle them
+   into a haunted blood-red glowing look that reads as a horror/danger meter.
+   (JS logic preserved — only the visual treatment changed.) */
+.stars {
+  color: #DC2626;
+  letter-spacing: 1px;
+  text-shadow:
+    0 0 4px rgba(220, 38, 38, 0.85),
+    0 0 10px rgba(220, 38, 38, 0.45);
+  filter: drop-shadow(0 0 1px #000);
+  font-weight: 700;
+}
+.skulls {
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+.theme-card .price { font-weight: 700; color: var(--color-accent); margin-top: 8px; }
+
+/* MODAL */
+#modal-container {
+  position: fixed; inset: 0; z-index: 100;
+  display: none;
+  background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+#modal-container.active { display: flex; }
+.modal {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 24px;
+  max-width: 560px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  animation: modal-enter 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(124, 58, 237, 0.25), 0 0 40px rgba(124, 58, 237, 0.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal { animation: none !important; }
+}
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 16px; }
+.modal-header h2 { font-size: 20px; }
+.modal-close { width: 36px; height: 36px; border-radius: 50%; }
+.modal-close:hover { background: var(--color-surface-2); }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+
+/* TOAST */
+#toast-container {
+  position: fixed; top: 80px; right: 20px; z-index: 200;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  padding: 12px 16px; border-radius: var(--radius-md);
+  font-size: 14px; max-width: 320px;
+  box-shadow: var(--shadow-md);
+  animation: slide-up 0.25s ease;
+  pointer-events: auto;
+}
+.toast.success { border-left-color: var(--color-success); }
+.toast.error { border-left-color: var(--color-danger); }
+.toast.warning { border-left-color: var(--color-warning); }
+
+/* NOTIFICATIONS DROPDOWN */
+.notif-dropdown {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  width: min(360px, 92vw);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 8px;
+  box-shadow: var(--shadow-md);
+  max-height: 70vh; overflow-y: auto;
+  display: none; z-index: 60;
+}
+.notif-dropdown.active { display: block; }
+.notif-item {
+  padding: 12px; border-radius: var(--radius-md);
+  cursor: pointer; transition: background var(--transition);
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.notif-item:hover { background: var(--color-surface-2); }
+.notif-item.unread { background: rgba(124, 58, 237, 0.08); }
+.notif-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); margin-top: 6px; flex-shrink: 0; }
+.notif-item.read .dot { background: transparent; }
+.notif-item .body { flex: 1; }
+.notif-item .title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.notif-item .meta { font-size: 11px; color: var(--color-text-secondary); }
+.empty-state {
+  text-align: center; padding: 56px 20px; color: var(--color-text-secondary);
+}
+.empty-state .emoji {
+  font-size: 64px; margin-bottom: 14px;
+  display: inline-block;
+  filter: drop-shadow(0 6px 16px rgba(124, 58, 237, 0.45));
+  animation: float 4s ease-in-out infinite;
+}
+.empty-state h2 {
+  font-size: 18px; margin-bottom: 8px; color: var(--color-text);
+  background: linear-gradient(135deg, var(--color-primary-2), var(--color-cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.empty-state p { margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .empty-state .emoji { animation: none !important; }
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(15, 10, 30, 0.95); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--color-border);
+  padding: 8px 0;
+  z-index: 50;
+}
+body.light-mode .bottom-nav { background: rgba(250, 247, 255, 0.95); }
+.bottom-nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.bottom-nav a {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 6px 10px; color: var(--color-text-secondary); font-size: 11px;
+  transition: color var(--transition);
+}
+.bottom-nav a .icon {
+  font-size: 22px; display: inline-block;
+  transition: transform var(--transition);
+}
+.bottom-nav a:hover .icon { transform: translateY(-1px); }
+.bottom-nav a.active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.bottom-nav a.active .icon {
+  animation: tab-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 0 8px rgba(124, 58, 237, 0.55));
+}
+/* Active tab dot indicator */
+.bottom-nav a.active::after {
+  content: ""; position: absolute; bottom: 2px; left: 50%;
+  transform: translateX(-50%);
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav a.active .icon { animation: none !important; }
+}
+@media (max-width: 640px) {
+  .nav-desktop { display: none; }
+  .bottom-nav { display: block; }
+  main { padding-bottom: 100px; }
+}
+
+/* DETAIL THEME MODAL */
+.theme-detail h2 { margin-bottom: 4px; }
+.theme-detail .meta-row { display: flex; flex-wrap: wrap; gap: 12px; color: var(--color-text-secondary); font-size: 13px; margin-bottom: 12px; }
+.theme-detail .desc { background: var(--color-surface-2); padding: 12px; border-radius: var(--radius-md); margin-bottom: 12px; font-size: 14px; line-height: 1.6; }
+.availability-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 200px; overflow-y: auto; }
+.availability-list .slot {
+  font-size: 11px; padding: 4px 8px; background: var(--color-surface-2);
+  border-radius: 10px; border: 1px solid var(--color-border);
+}
+
+/* CONFETTI */
+.confetti-piece {
+  position: fixed; top: 0; width: 10px; height: 10px;
+  pointer-events: none; z-index: 300;
+  animation: confetti-fall 2.5s ease-out forwards;
+}
+
+/* LIGHT MODE CARD HOVER FIX */
+body.light-mode .card, body.light-mode .feature-card, body.light-mode .theme-card,
+body.light-mode .calendar-wrap, body.light-mode .participants-section,
+body.light-mode .matched-themes-section,
+body.light-mode .filter-panel, body.light-mode .modal, body.light-mode .toast,
+body.light-mode .notif-dropdown, body.light-mode .recent-meeting-item,
+body.light-mode .create-meeting-form, body.light-mode .input,
+body.light-mode .textarea, body.light-mode .select {
+  background: var(--color-surface);
+}
+body.light-mode .cal-day, body.light-mode .matched-theme-item,
+body.light-mode .tag, body.light-mode .participant-chip,
+body.light-mode .availability-list .slot {
+  background: var(--color-surface-2);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-surface-2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+
+.themes-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.themes-header h1 {
+  font-size: 26px; font-weight: 800;
+  position: relative; padding-left: 14px;
+  letter-spacing: -0.02em;
+}
+.themes-header h1::before {
+  content: ""; position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 5px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-cyan));
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.55);
+}
+.themes-count { color: var(--color-text-secondary); font-size: 13px; }
+
+.divider { height: 1px; background: var(--color-border); margin: 16px 0; }
+.spinner { width: 14px; height: 14px; border: 2px solid var(--color-text-secondary); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+</style>
+</head>
+<body>
+
+<header id="app-header">
+  <div class="brand" onclick="navigate('#/')" role="link" aria-label="홈으로 이동">
+    <div class="brand-logo">👹</div>
+    <span>방깨비</span>
+  </div>
+  <nav class="nav-desktop" aria-label="주 내비게이션">
+    <a href="#/" data-route="home">홈</a>
+    <a href="#/themes" data-route="themes">테마 탐색</a>
+    <a href="#/likes" data-route="likes">좋아요</a>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" id="theme-toggle" aria-label="테마 전환" title="라이트/다크 모드">🌙</button>
+    <div style="position: relative;">
+      <button class="icon-btn" id="notif-btn" aria-label="알림 열기" title="알림">
+        🔔
+        <span class="notif-badge" id="notif-badge" style="display:none;">0</span>
+      </button>
+      <div class="notif-dropdown" id="notif-dropdown" role="menu" aria-label="알림 목록"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="page-home" class="page">
+    <div class="hero">
+      <div class="hero-eyebrow" aria-hidden="true">👹 방탈출 모임 플래너</div>
+      <h1><span class="hero-brand">방깨비</span><br>친구들과의 방탈출, 깨비처럼 빠르게</h1>
+      <p>모임 만들고 링크 공유만 하면 끝. 가능한 날짜와 예약 가능한 테마를 한 번에 찾아드려요.</p>
+      <a href="#/" class="hero-cta" aria-label="모임 만들기 섹션으로 스크롤" onclick="event.preventDefault(); document.getElementById('create-meeting-card').scrollIntoView({behavior:'smooth', block:'start'}); document.getElementById('meeting-name').focus({preventScroll:true});">✨ 지금 모임 만들기</a>
+    </div>
+
+    <div class="create-meeting-form" id="create-meeting-card">
+      <h2>모임 만들기</h2>
+      <p class="subtitle">친구들과 함께할 방탈출 일정을 빠르게 잡아봐요</p>
+      <form id="create-meeting-form" novalidate>
+        <div class="form-group">
+          <label for="meeting-name">모임명 *</label>
+          <input class="input" id="meeting-name" type="text" maxlength="40" placeholder="예: 깨비 크루 방탈출" required>
+        </div>
+        <div class="form-group">
+          <label for="meeting-desc">설명 (선택)</label>
+          <textarea class="textarea" id="meeting-desc" maxlength="200" placeholder="모임 소개를 짧게 적어주세요"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="meeting-start">시작일 *</label>
+            <input class="input" id="meeting-start" type="date" required>
+          </div>
+          <div class="form-group">
+            <label for="meeting-end">종료일 *</label>
+            <input class="input" id="meeting-end" type="date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="meeting-host">주최자 닉네임 *</label>
+          <input class="input" id="meeting-host" type="text" maxlength="16" placeholder="예: 깨비대장" required>
+        </div>
+        <div id="create-meeting-error" class="error-text" style="display:none;"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%; margin-top: 8px;" id="create-meeting-submit">
+          ✨ 모임 만들기
+        </button>
+      </form>
+    </div>
+
+    <div class="recent-meetings-list" id="recent-meetings-list"></div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">📅</div>
+        <h3>가능 날짜 매칭</h3>
+        <p>모두의 가능 날짜를 한눈에. 공통 날짜를 자동으로 찾아드려요.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🎭</div>
+        <h3>실시간 예약 매칭</h3>
+        <p>가능한 날짜에 예약 가능한 테마만 골라서 보여줘요.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">❤️</div>
+        <h3>좋아요 & 알림</h3>
+        <p>마음에 드는 테마를 저장하고 모임 D-3일 전 알림으로 챙겨드려요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-meeting" class="page"></section>
+  <section id="page-themes" class="page"></section>
+  <section id="page-likes" class="page"></section>
+  <section id="page-notifications" class="page"></section>
+</main>
+
+<nav class="bottom-nav" aria-label="하단 내비게이션">
+  <div class="bottom-nav-grid">
+    <a href="#/" data-route="home"><span class="icon">🏠</span>홈</a>
+    <a href="#/themes" data-route="themes"><span class="icon">🎭</span>테마</a>
+    <a href="#/likes" data-route="likes"><span class="icon">❤️</span>좋아요</a>
+    <a href="#/notifications" data-route="notifications"><span class="icon">🔔</span>알림</a>
+  </div>
+</nav>
+
+<div id="modal-container" role="dialog" aria-modal="true"></div>
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+"use strict";
+
+
+/* ====== UTILS ====== */
+function generateUUID() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+function formatDateKey(d) {
+  const dt = (d instanceof Date) ? d : new Date(d);
+  const y = dt.getFullYear(), m = String(dt.getMonth() + 1).padStart(2, '0'), day = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function formatDateKR(dateKey) {
+  const d = new Date(dateKey + 'T00:00:00');
+  const dow = ['일','월','화','수','목','금','토'][d.getDay()];
+  return `${d.getMonth()+1}월 ${d.getDate()}일 (${dow})`;
+}
+function daysBetween(a, b) {
+  const ms = new Date(b).setHours(0,0,0,0) - new Date(a).setHours(0,0,0,0);
+  return Math.round(ms / 86400000);
+}
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+/* ====== STORAGE ====== */
+const Storage = {
+  KEY_MEETINGS: 'banggaebi.meetings',
+  KEY_LIKES: 'banggaebi.likes',
+  KEY_NOTIFS: 'banggaebi.notifications',
+  KEY_SETTINGS: 'banggaebi.settings',
+
+  _read(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch (e) { console.error('Storage read failed', e); return fallback; }
+  },
+  _write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch (e) { console.error('Storage write failed', e); toast('저장 공간이 부족해요', 'error'); }
+  },
+
+  getMeetings() { return this._read(this.KEY_MEETINGS, []); },
+  saveMeetings(list) {
+    if (list.length > 50) list = list.slice(-50);
+    this._write(this.KEY_MEETINGS, list);
+  },
+  upsertMeeting(meeting) {
+    const list = this.getMeetings();
+    const idx = list.findIndex(m => m.id === meeting.id);
+    if (idx >= 0) list[idx] = meeting;
+    else list.push(meeting);
+    this.saveMeetings(list);
+  },
+  getMeeting(id) { return this.getMeetings().find(m => m.id === id) || null; },
+
+  getLikes() { return this._read(this.KEY_LIKES, []); },
+  saveLikes(arr) { this._write(this.KEY_LIKES, arr); },
+  toggleLike(themeId) {
+    const likes = this.getLikes();
+    const idx = likes.indexOf(themeId);
+    if (idx >= 0) likes.splice(idx, 1);
+    else likes.push(themeId);
+    this.saveLikes(likes);
+    return likes.includes(themeId);
+  },
+
+  getNotifications() { return this._read(this.KEY_NOTIFS, []); },
+  saveNotifications(list) {
+    if (list.length > 30) list = list.slice(-30);
+    this._write(this.KEY_NOTIFS, list);
+  },
+  addNotification(n) {
+    const list = this.getNotifications();
+    list.push(n);
+    this.saveNotifications(list);
+  },
+
+  getSettings() { return this._read(this.KEY_SETTINGS, { theme: 'dark', notificationsRequested: false }); },
+  saveSettings(s) { this._write(this.KEY_SETTINGS, s); },
+
+};
+
+/* ====== MOCK DATA ====== */
+const COMPANIES = [
+  { name: '미스터리움 홍대점', district: '홍대', address: '서울 마포구 양화로 23' },
+  { name: '코드브레이커 강남점', district: '강남', address: '서울 강남구 강남대로 384' },
+  { name: '어둠의 방 신촌점', district: '신촌', address: '서울 서대문구 연세로 11' },
+  { name: '판타지아 홍대점', district: '홍대', address: '서울 마포구 와우산로 29' },
+  { name: '키이스케이프 강남점', district: '강남', address: '서울 강남구 테헤란로 152' },
+  { name: '셜록홈즈 건대점', district: '건대', address: '서울 광진구 능동로 110' },
+  { name: '비밀의 화원 신촌점', district: '신촌', address: '서울 서대문구 신촌로 89' },
+  { name: '룸이스케이프 홍대점', district: '홍대', address: '서울 마포구 홍익로 6' },
+  { name: '제로월드 강남점', district: '강남', address: '서울 강남구 봉은사로 213' },
+  { name: '나이트메어 강북점', district: '강북', address: '서울 강북구 수유로 110' },
+];
+
+function buildAvailability() {
+  const availability = {};
+  const today = new Date(); today.setHours(0,0,0,0);
+  const totalDays = 30;
+  const numAvailableDates = randInt(8, 16);
+  const dayOffsets = shuffle(Array.from({length: totalDays}, (_, i) => i + 1)).slice(0, numAvailableDates);
+  const slotOptions = ['10:00','12:00','14:00','16:00','18:00','20:00','22:00'];
+  dayOffsets.forEach(off => {
+    const d = new Date(today); d.setDate(d.getDate() + off);
+    const key = formatDateKey(d);
+    const slots = shuffle(slotOptions).slice(0, randInt(2, 5)).sort();
+    availability[key] = slots;
+  });
+  return availability;
+}
+
+const RAW_THEMES = [
+  { company: '미스터리움 홍대점', themeName: '저주받은 병동', genre: ['공포','미스터리'], difficulty: 4, playerCount: {min:2,max:6}, duration: 75, price: 27000, description: '폐허가 된 정신병동, 사라진 환자들의 흔적. 시간이 갈수록 들려오는 비명소리에 심장이 멎을 듯한 공포 테마.' },
+  { company: '미스터리움 홍대점', themeName: '탐정의 서재', genre: ['미스터리','추리'], difficulty: 3, playerCount: {min:2,max:5}, duration: 70, price: 25000, description: '명탐정의 서재에서 발견된 미스터리 사건. 단서를 추적해 진실을 밝혀내세요.' },
+  { company: '미스터리움 홍대점', themeName: '잃어버린 유언장', genre: ['추리','어드벤처'], difficulty: 2, playerCount: {min:2,max:4}, duration: 60, price: 23000, description: '백만장자의 유언장이 사라졌다. 가족들 모두 용의자, 진짜 상속자는 누구일까.' },
+  { company: '코드브레이커 강남점', themeName: '프로젝트X', genre: ['SF','어드벤처'], difficulty: 4, playerCount: {min:3,max:6}, duration: 80, price: 30000, description: '극비 연구소에서 일어난 실험 사고. 60분 안에 코드를 해독해 탈출하라.' },
+  { company: '코드브레이커 강남점', themeName: '양자 도약', genre: ['SF','미스터리'], difficulty: 5, playerCount: {min:3,max:5}, duration: 90, price: 32000, description: '시공간이 뒤틀린 양자 실험실. 평행 우주를 넘나들며 진실에 다가가세요.' },
+  { company: '코드브레이커 강남점', themeName: '해커의 밤', genre: ['SF','추리'], difficulty: 3, playerCount: {min:2,max:5}, duration: 70, price: 28000, description: '천재 해커가 남긴 디지털 미궁. 데이터를 추적하라.' },
+  { company: '어둠의 방 신촌점', themeName: '원혼의 집', genre: ['공포'], difficulty: 5, playerCount: {min:2,max:4}, duration: 75, price: 28000, description: '100년된 폐가, 들리는 발자국 소리. 진심으로 무서운 극공포 테마.' },
+  { company: '어둠의 방 신촌점', themeName: '지하 감옥', genre: ['공포','어드벤처'], difficulty: 4, playerCount: {min:2,max:5}, duration: 70, price: 26000, description: '중세 시대 지하 감옥에 갇힌 죄수들. 간수가 돌아오기 전에 탈출하라.' },
+  { company: '판타지아 홍대점', themeName: '마법사의 탑', genre: ['판타지','어드벤처'], difficulty: 3, playerCount: {min:2,max:6}, duration: 70, price: 26000, description: '천 년 된 마법사의 탑. 마법의 비밀을 풀고 봉인을 해제하세요.' },
+  { company: '판타지아 홍대점', themeName: '드래곤의 심장', genre: ['판타지','어드벤처'], difficulty: 4, playerCount: {min:3,max:6}, duration: 80, price: 29000, description: '잠든 드래곤이 깨어나기 전, 그의 심장 보석을 손에 넣어라.' },
+  { company: '판타지아 홍대점', themeName: '엘프 왕국의 비밀', genre: ['판타지','로맨스'], difficulty: 2, playerCount: {min:2,max:4}, duration: 60, price: 24000, description: '아름다운 엘프 공주의 사라진 약혼반지. 따뜻하고 아기자기한 판타지.' },
+  { company: '키이스케이프 강남점', themeName: '카지노 하이스트', genre: ['어드벤처','추리'], difficulty: 4, playerCount: {min:4,max:6}, duration: 80, price: 30000, description: '라스베가스 카지노 금고를 털어라. 팀워크 필수의 하이스트 테마.' },
+  { company: '키이스케이프 강남점', themeName: '심야 라디오', genre: ['미스터리','로맨스'], difficulty: 2, playerCount: {min:2,max:4}, duration: 60, price: 24000, description: '심야 라디오 부스에서 펼쳐지는 잔잔한 미스터리. 데이트 추천.' },
+  { company: '셜록홈즈 건대점', themeName: '베이커가 221B', genre: ['추리','미스터리'], difficulty: 3, playerCount: {min:2,max:5}, duration: 70, price: 25000, description: '셜록 홈즈의 거실. 그가 남긴 단서로 사건을 해결하라.' },
+  { company: '셜록홈즈 건대점', themeName: '안개 속의 살인', genre: ['추리','공포'], difficulty: 4, playerCount: {min:3,max:5}, duration: 75, price: 27000, description: '런던 안개 자욱한 밤, 연쇄 살인의 범인을 추적하라.' },
+  { company: '비밀의 화원 신촌점', themeName: '엄마의 일기장', genre: ['로맨스','미스터리'], difficulty: 2, playerCount: {min:2,max:4}, duration: 60, price: 22000, description: '돌아가신 엄마가 남긴 일기장 속 비밀. 눈물 나는 감성 테마.' },
+  { company: '비밀의 화원 신촌점', themeName: '벚꽃 엔딩', genre: ['로맨스','어드벤처'], difficulty: 1, playerCount: {min:2,max:4}, duration: 50, price: 21000, description: '벚꽃 흩날리는 캠퍼스. 첫사랑의 추억을 따라가는 잔잔한 테마.' },
+  { company: '룸이스케이프 홍대점', themeName: '타임머신 1985', genre: ['SF','어드벤처'], difficulty: 3, playerCount: {min:2,max:5}, duration: 70, price: 26000, description: '1985년으로 시간 여행. 과거를 바꾸지 않고 현재로 돌아오라.' },
+  { company: '룸이스케이프 홍대점', themeName: '우주 정거장', genre: ['SF'], difficulty: 4, playerCount: {min:3,max:6}, duration: 80, price: 29000, description: '고장난 우주 정거장. 산소가 떨어지기 전에 시스템을 복구하라.' },
+  { company: '룸이스케이프 홍대점', themeName: '동화나라 모험', genre: ['판타지','어드벤처'], difficulty: 1, playerCount: {min:2,max:6}, duration: 55, price: 22000, description: '아이와 함께 즐기는 동화 테마. 가족·초보 추천.' },
+  { company: '제로월드 강남점', themeName: '제로 프로토콜', genre: ['SF','추리'], difficulty: 5, playerCount: {min:3,max:5}, duration: 90, price: 33000, description: '인공지능이 지배한 미래. 마지막 인류 저항군의 운명이 달린 임무.' },
+  { company: '제로월드 강남점', themeName: '소년의 방', genre: ['미스터리','로맨스'], difficulty: 3, playerCount: {min:2,max:4}, duration: 70, price: 25000, description: '소년의 방에 숨겨진 어린 시절의 기억. 감성적 미스터리.' },
+  { company: '제로월드 강남점', themeName: '데이라이트', genre: ['공포','추리'], difficulty: 4, playerCount: {min:2,max:5}, duration: 75, price: 27000, description: '햇빛이 들어오지 않는 지하실. 밤이 오기 전에 진실을 찾아라.' },
+  { company: '나이트메어 강북점', themeName: '13층의 비밀', genre: ['공포','미스터리'], difficulty: 5, playerCount: {min:3,max:5}, duration: 80, price: 28000, description: '존재하지 않는 13층. 한 번 들어가면 다시는 나올 수 없다.' },
+  { company: '나이트메어 강북점', themeName: '꿈의 미궁', genre: ['판타지','공포'], difficulty: 4, playerCount: {min:2,max:5}, duration: 75, price: 27000, description: '꿈과 현실이 뒤섞이는 미궁. 깨어날 수 있을까.' },
+];
+
+const MOCK_THEMES = RAW_THEMES.map((t, i) => {
+  const company = COMPANIES.find(c => c.name === t.company);
+  return {
+    id: `theme-${String(i+1).padStart(3,'0')}`,
+    company: t.company,
+    themeName: t.themeName,
+    genre: t.genre,
+    difficulty: t.difficulty,
+    playerCount: t.playerCount,
+    duration: t.duration,
+    price: t.price,
+    location: { district: company.district, address: company.address },
+    description: t.description,
+    rating: Number((Math.random() * 1.2 + 3.8).toFixed(1)),
+    reviewCount: randInt(40, 580),
+    availability: buildAvailability(),
+  };
+});
+const DISTRICTS = Array.from(new Set(COMPANIES.map(c => c.district)));
+const ALL_GENRES = Array.from(new Set(MOCK_THEMES.flatMap(t => t.genre)));
+
+/* ====== TOAST ====== */
+function toast(msg, type = 'info', duration = 2800) {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; el.style.transition = 'all 0.3s ease'; }, duration - 300);
+  setTimeout(() => el.remove(), duration);
+}
+
+/* ====== MODAL ====== */
+const Modal = {
+  open(contentEl) {
+    const container = document.getElementById('modal-container');
+    container.innerHTML = '';
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    if (typeof contentEl === 'string') modal.innerHTML = contentEl;
+    else modal.appendChild(contentEl);
+    container.appendChild(modal);
+    container.classList.add('active');
+    container.onclick = (e) => { if (e.target === container) Modal.close(); };
+    document.body.style.overflow = 'hidden';
+  },
+  close() {
+    const c = document.getElementById('modal-container');
+    c.classList.remove('active');
+    c.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+};
+
+/* ====== ROUTER ====== */
+const Router = {
+  routes: {},
+  current: null,
+
+  register(path, handler) { this.routes[path] = handler; },
+
+  start() {
+    window.addEventListener('hashchange', () => this.handle());
+    this.handle();
+  },
+
+  handle() {
+    const hash = location.hash || '#/';
+    const path = hash.slice(1); // remove '#'
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+    let matched = false;
+    // exact matches
+    if (path === '/' || path === '') {
+      document.getElementById('page-home').classList.add('active');
+      this._setActiveNav('home');
+      renderHomeRecent();
+      matched = true;
+    } else if (path === '/themes') {
+      document.getElementById('page-themes').classList.add('active');
+      this._setActiveNav('themes');
+      renderThemesPage();
+      matched = true;
+    } else if (path === '/likes') {
+      document.getElementById('page-likes').classList.add('active');
+      this._setActiveNav('likes');
+      renderLikesPage();
+      matched = true;
+    } else if (path === '/notifications') {
+      document.getElementById('page-notifications').classList.add('active');
+      this._setActiveNav('notifications');
+      renderNotificationsPage();
+      matched = true;
+    } else if (path.startsWith('/meeting/')) {
+      const id = path.split('/')[2];
+      document.getElementById('page-meeting').classList.add('active');
+      this._setActiveNav(null);
+      renderMeetingPage(id);
+      matched = true;
+    }
+
+    if (!matched) {
+      document.getElementById('page-home').classList.add('active');
+      this._setActiveNav('home');
+    }
+
+    Modal.close();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  },
+
+  _setActiveNav(route) {
+    document.querySelectorAll('[data-route]').forEach(a => {
+      a.classList.toggle('active', a.dataset.route === route);
+    });
+  }
+};
+function navigate(hash) { location.hash = hash; }
+
+/* ====== HOME PAGE ====== */
+function setupHomeForm() {
+  const form = document.getElementById('create-meeting-form');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayStr = formatDateKey(today);
+  document.getElementById('meeting-start').min = todayStr;
+  document.getElementById('meeting-end').min = todayStr;
+  document.getElementById('meeting-start').value = todayStr;
+  const inOneWeek = new Date(today); inOneWeek.setDate(inOneWeek.getDate() + 7);
+  document.getElementById('meeting-end').value = formatDateKey(inOneWeek);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('meeting-name').value.trim();
+    const desc = document.getElementById('meeting-desc').value.trim();
+    const start = document.getElementById('meeting-start').value;
+    const end = document.getElementById('meeting-end').value;
+    const host = document.getElementById('meeting-host').value.trim();
+    const errEl = document.getElementById('create-meeting-error');
+    errEl.style.display = 'none';
+
+    if (!name || !start || !end || !host) {
+      errEl.textContent = '필수 항목을 모두 입력해주세요.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (new Date(end) < new Date(start)) {
+      errEl.textContent = '종료일은 시작일 이후여야 해요.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (daysBetween(start, end) > 60) {
+      errEl.textContent = '날짜 범위는 최대 60일까지 가능해요.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const meeting = {
+      id: generateUUID(),
+      name, description: desc,
+      startDate: start, endDate: end,
+      host,
+      createdAt: Date.now(),
+      participants: [{ name: host, dates: [], joinedAt: Date.now() }],
+    };
+    Storage.upsertMeeting(meeting);
+    setCurrentParticipantName(meeting.id, host);
+    fireConfetti();
+    toast('모임이 만들어졌어요!', 'success');
+    showShareModal(meeting);
+    setTimeout(() => navigate(`#/meeting/${meeting.id}`), 1600);
+  });
+}
+function fireConfetti() {
+  const colors = ['#7C3AED','#06FFA5','#F59E0B','#FF4D8F','#3B82F6'];
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    p.style.borderRadius = Math.random() < 0.5 ? '50%' : '2px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 3000);
+  }
+}
+function showShareModal(meeting) {
+  const url = `${location.origin}${location.pathname}#/meeting/${meeting.id}`;
+  const content = document.createElement('div');
+  content.innerHTML = `
+    <div class="modal-header">
+      <h2>🎉 모임 링크 공유</h2>
+      <button class="modal-close icon-btn" aria-label="닫기" onclick="Modal.close()">✕</button>
+    </div>
+    <p style="color: var(--color-text-secondary); margin-bottom: 16px;">친구들에게 아래 링크를 보내주세요</p>
+    <div style="display: flex; gap: 8px;">
+      <input class="input" id="share-url" value="${escapeHtml(url)}" readonly aria-label="공유 링크">
+      <button class="btn btn-primary" id="copy-share-btn">복사</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="Modal.close()">닫기</button>
+    </div>
+  `;
+  Modal.open(content);
+  document.getElementById('copy-share-btn').onclick = () => copyText(url);
+}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => toast('링크가 복사되었어요!', 'success'),
+      () => fallbackCopy(text)
+    );
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('복사되었어요!', 'success'); }
+  catch (e) { toast('복사 실패. 직접 선택해주세요.', 'error'); }
+  ta.remove();
+}
+function renderHomeRecent() {
+  const wrap = document.getElementById('recent-meetings-list');
+  const meetings = Storage.getMeetings().slice().sort((a,b) => b.createdAt - a.createdAt).slice(0, 5);
+  if (!meetings.length) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `<h3>최근 모임</h3>` + meetings.map(m => `
+    <div class="recent-meeting-item" onclick="navigate('#/meeting/${m.id}')" role="button" tabindex="0" aria-label="${escapeHtml(m.name)} 모임 열기">
+      <div>
+        <div style="font-weight: 600;">${escapeHtml(m.name)}</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary);">
+          ${formatDateKR(m.startDate)} ~ ${formatDateKR(m.endDate)} · 참가자 ${m.participants.length}명
+        </div>
+      </div>
+      <span style="color: var(--color-text-secondary);">→</span>
+    </div>
+  `).join('');
+}
+
+/* ====== MEETING PAGE ====== */
+let currentCalendarMonth = null;
+
+function renderMeetingPage(meetingId) {
+  const meeting = Storage.getMeeting(meetingId);
+  const page = document.getElementById('page-meeting');
+
+  if (!meeting) {
+    page.innerHTML = `
+      <div class="empty-state">
+        <div class="emoji">👹</div>
+        <h2>모임을 찾을 수 없어요</h2>
+        <p>링크가 잘못되었거나 모임이 삭제되었을 수 있어요.</p>
+        <button class="btn btn-primary" style="margin-top: 16px;" onclick="navigate('#/')">🏠 홈으로</button>
+      </div>`;
+    return;
+  }
+
+  const me = getCurrentParticipantName(meetingId);
+  page.innerHTML = `
+    <div class="meeting-header">
+      <div>
+        <h1>${escapeHtml(meeting.name)}</h1>
+        ${meeting.description ? `<p class="description">${escapeHtml(meeting.description)}</p>` : ''}
+        <div class="meeting-meta">
+          <span>📅 ${formatDateKR(meeting.startDate)} ~ ${formatDateKR(meeting.endDate)}</span>
+          <span>👤 주최 ${escapeHtml(meeting.host)}</span>
+          <span>👥 ${meeting.participants.length}명 참가</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary" id="share-meeting-btn">🔗 공유</button>
+        <button class="btn btn-primary" id="join-meeting-btn">${me ? '✏️ 내 응답 수정' : '✨ 참가하기'}</button>
+      </div>
+    </div>
+
+    <div class="meeting-grid">
+      <div>
+        <div class="calendar-wrap">
+          <div class="calendar-nav">
+            <button class="icon-btn" id="cal-prev" aria-label="이전 달">‹</button>
+            <h3 id="cal-title">달력</h3>
+            <button class="icon-btn" id="cal-next" aria-label="다음 달">›</button>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:12px; color: var(--color-text-secondary);">
+            <span><span style="display:inline-block;width:12px;height:12px;background:var(--color-primary);border-radius:3px;vertical-align:middle;margin-right:4px;"></span>전체 가능</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:rgba(124,58,237,0.35);border-radius:3px;vertical-align:middle;margin-right:4px;"></span>일부 가능</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:var(--color-surface-2);border-radius:3px;vertical-align:middle;margin-right:4px;"></span>가능 안 함</span>
+          </div>
+        </div>
+
+        <div class="matched-themes-section">
+          <div class="section-title">🎯 예약 가능한 테마</div>
+          <div id="matched-themes"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="participants-section">
+          <div class="section-title">👥 참가자 (${meeting.participants.length}명)</div>
+          <div id="participants-list"></div>
+          <div class="divider"></div>
+          <div id="common-dates-info"></div>
+        </div>
+
+      </div>
+    </div>
+  `;
+
+  // Initial calendar month: meeting start month
+  currentCalendarMonth = new Date(meeting.startDate + 'T00:00:00');
+  currentCalendarMonth.setDate(1);
+  renderCalendar(meeting);
+
+  document.getElementById('cal-prev').onclick = () => {
+    currentCalendarMonth = new Date(currentCalendarMonth);
+    currentCalendarMonth.setMonth(currentCalendarMonth.getMonth() - 1);
+    renderCalendar(meeting);
+  };
+  document.getElementById('cal-next').onclick = () => {
+    currentCalendarMonth = new Date(currentCalendarMonth);
+    currentCalendarMonth.setMonth(currentCalendarMonth.getMonth() + 1);
+    renderCalendar(meeting);
+  };
+  document.getElementById('share-meeting-btn').onclick = () => showShareModal(meeting);
+  document.getElementById('join-meeting-btn').onclick = () => openJoinModal(meeting);
+
+  renderParticipantsList(meeting);
+  renderCommonDates(meeting);
+  renderMatchedThemes(meeting);
+
+  if (!me) setTimeout(() => openJoinModal(meeting), 400);
+}
+
+function getCurrentParticipantName(meetingId) {
+  return localStorage.getItem(`banggaebi.me.${meetingId}`);
+}
+function setCurrentParticipantName(meetingId, name) {
+  localStorage.setItem(`banggaebi.me.${meetingId}`, name);
+}
+
+function openJoinModal(meeting) {
+  const me = getCurrentParticipantName(meeting.id);
+  const myEntry = me ? meeting.participants.find(p => p.name === me) : null;
+
+  const content = document.createElement('div');
+  content.innerHTML = `
+    <div class="modal-header">
+      <h2>${myEntry ? '내 응답 수정' : '모임 참가하기'}</h2>
+      <button class="modal-close icon-btn" aria-label="닫기" onclick="Modal.close()">✕</button>
+    </div>
+    <div class="form-group">
+      <label for="join-nickname">닉네임 *</label>
+      <input class="input" id="join-nickname" maxlength="16" value="${escapeHtml(me || '')}" placeholder="예: 깨비크루1" ${myEntry ? 'readonly' : ''}>
+    </div>
+    <p style="color: var(--color-text-secondary); font-size: 13px; margin-bottom: 12px;">
+      ${myEntry ? '아래에서 가능한 날짜를 다시 선택해 저장하세요.' : '닉네임을 입력하고 가능한 날짜를 캘린더에서 선택하세요.'}
+    </p>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="Modal.close()">취소</button>
+      <button class="btn btn-primary" id="join-confirm-btn">${myEntry ? '확인' : '참가 시작'}</button>
+    </div>
+  `;
+  Modal.open(content);
+  document.getElementById('join-confirm-btn').onclick = () => {
+    const nick = document.getElementById('join-nickname').value.trim();
+    if (!nick) { toast('닉네임을 입력해주세요', 'warning'); return; }
+    const fresh = Storage.getMeeting(meeting.id);
+    const existing = fresh.participants.find(p => p.name === nick);
+    if (!existing) {
+      fresh.participants.push({ name: nick, dates: [], joinedAt: Date.now() });
+      Storage.upsertMeeting(fresh);
+    }
+    setCurrentParticipantName(meeting.id, nick);
+    Modal.close();
+    toast(`환영해요, ${nick}님! 캘린더에서 가능한 날짜를 선택해주세요.`, 'success');
+    renderMeetingPage(meeting.id);
+  };
+}
+
+function renderCalendar(meeting) {
+  const grid = document.getElementById('calendar-grid');
+  if (!grid) return;
+  const title = document.getElementById('cal-title');
+  const year = currentCalendarMonth.getFullYear();
+  const month = currentCalendarMonth.getMonth();
+  title.textContent = `${year}년 ${month + 1}월`;
+
+  const dayHeaders = ['일','월','화','수','목','금','토'];
+  let html = dayHeaders.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startWeekDay = firstDay.getDay();
+
+  for (let i = 0; i < startWeekDay; i++) html += `<div class="cal-day empty"></div>`;
+
+  const me = getCurrentParticipantName(meeting.id);
+  const myDates = me ? (meeting.participants.find(p => p.name === me)?.dates || []) : [];
+  const startBound = new Date(meeting.startDate + 'T00:00:00');
+  const endBound = new Date(meeting.endDate + 'T00:00:00');
+
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const d = new Date(year, month, day);
+    const key = formatDateKey(d);
+    const inRange = d >= startBound && d <= endBound;
+    const isMine = myDates.includes(key);
+
+    const availableCount = meeting.participants.filter(p => p.dates.includes(key)).length;
+    const total = meeting.participants.length;
+    const isAllAvailable = inRange && total > 0 && availableCount === total;
+    const isPartial = inRange && availableCount > 0 && !isAllAvailable;
+
+    let cls = 'cal-day';
+    if (!inRange) cls += ' disabled';
+    else cls += ' in-range';
+    if (isMine) cls += ' selected';
+    if (isAllAvailable && !isMine) cls += ' all-available';
+    else if (isPartial && !isMine) cls += ' partial-available';
+
+    let badge = '';
+    if (inRange && availableCount > 0) {
+      badge = `<div class="count-badge">${availableCount}/${total}</div>`;
+    }
+
+    html += `<div class="${cls}" data-date="${key}" role="${inRange ? 'button' : ''}" ${inRange ? `tabindex="0" aria-label="${formatDateKR(key)} 선택"` : ''}>
+      <div>${day}</div>${badge}
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('.cal-day.in-range').forEach(el => {
+    el.onclick = () => {
+      const date = el.dataset.date;
+      const meetingNow = Storage.getMeeting(meeting.id);
+      const meName = getCurrentParticipantName(meeting.id);
+      if (!meName) { openJoinModal(meetingNow); return; }
+      const p = meetingNow.participants.find(x => x.name === meName);
+      if (!p) return;
+      const idx = p.dates.indexOf(date);
+      if (idx >= 0) p.dates.splice(idx, 1);
+      else p.dates.push(date);
+      Storage.upsertMeeting(meetingNow);
+      renderCalendar(meetingNow);
+      renderParticipantsList(meetingNow);
+      renderCommonDates(meetingNow);
+      renderMatchedThemes(meetingNow);
+    };
+  });
+}
+
+function renderParticipantsList(meeting) {
+  const el = document.getElementById('participants-list');
+  if (!el) return;
+  el.innerHTML = meeting.participants.map(p => {
+    const initial = (p.name || '?').charAt(0).toUpperCase();
+    return `<span class="participant-chip">
+      <span class="avatar">${escapeHtml(initial)}</span>
+      ${escapeHtml(p.name)} <span style="color:var(--color-text-secondary);font-size:11px;">${p.dates.length}일</span>
+    </span>`;
+  }).join('') || '<div class="empty-state" style="padding: 24px 12px;"><div class="emoji">👥</div><h2>아직 참가자가 없어요</h2><p style="font-size:13px;">상단 공유 버튼으로 친구들을 초대해보세요!</p></div>';
+}
+
+function computeCommonDates(meeting) {
+  if (!meeting.participants.length) return { all: [], top: [] };
+  const datesByCount = {};
+  meeting.participants.forEach(p => {
+    p.dates.forEach(d => { datesByCount[d] = (datesByCount[d] || 0) + 1; });
+  });
+  const total = meeting.participants.length;
+  const all = Object.entries(datesByCount).filter(([_, c]) => c === total).map(([d]) => d).sort();
+  const top = Object.entries(datesByCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d, c]) => ({ date: d, count: c, total }));
+  return { all, top };
+}
+
+function renderCommonDates(meeting) {
+  const el = document.getElementById('common-dates-info');
+  if (!el) return;
+  const { all, top } = computeCommonDates(meeting);
+  if (all.length > 0) {
+    el.innerHTML = `
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:6px;">✨ 전체 가능 날짜</div>
+      <div>${all.map(d => `<span class="date-badge">${formatDateKR(d)}</span>`).join('')}</div>
+    `;
+  } else if (top.length > 0) {
+    el.innerHTML = `
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:6px;">😅 모두 가능한 날짜는 없어요. 인기 Top 3:</div>
+      <div>${top.map(t => `<span class="date-badge">${formatDateKR(t.date)} (${t.count}/${t.total})</span>`).join('')}</div>
+    `;
+  } else {
+    el.innerHTML = `<div style="color:var(--color-text-secondary);font-size:13px;">참가자가 가능한 날짜를 선택하면 여기에 표시돼요</div>`;
+  }
+}
+
+function renderMatchedThemes(meeting) {
+  const el = document.getElementById('matched-themes');
+  if (!el) return;
+  const { all, top } = computeCommonDates(meeting);
+  const targetDates = all.length > 0 ? all : top.map(t => t.date);
+
+  if (targetDates.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding: 24px 12px;"><div class="emoji">🗓️</div><h2>아직 추천할 테마가 없어</h2><p style="font-size:13px;">참가자들이 가능한 날짜를 선택하면 예약 가능한 테마를 깨비가 골라줄게!</p></div>`;
+    return;
+  }
+
+  const matched = [];
+  MOCK_THEMES.forEach(theme => {
+    const matchingDates = targetDates.filter(d => theme.availability[d] && theme.availability[d].length);
+    if (matchingDates.length > 0) {
+      matched.push({ theme, matchingDates });
+    }
+  });
+  matched.sort((a, b) => b.matchingDates.length - a.matchingDates.length || b.theme.rating - a.theme.rating);
+
+  if (matched.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding: 24px 12px;"><div class="emoji">👹</div><h2>아쉬워...</h2><p style="font-size:13px;">가능한 날짜에 예약 가능한 테마가 없어. 다른 날짜를 추가해볼래?</p></div>`;
+    return;
+  }
+
+  el.innerHTML = matched.slice(0, 6).map(({ theme, matchingDates }) => `
+    <div class="matched-theme-item" data-theme="${theme.id}" role="button" tabindex="0">
+      <div class="name">${escapeHtml(theme.themeName)}</div>
+      <div class="meta">${escapeHtml(theme.company)} · ${escapeHtml(theme.location.district)} · 난이도 ${theme.difficulty}/5 · ${theme.playerCount.min}-${theme.playerCount.max}명</div>
+      <div>${matchingDates.slice(0, 4).map(d => {
+        const slots = theme.availability[d];
+        return `<span class="date-badge" title="${slots.join(', ')}">${formatDateKR(d)} (${slots.length}타임)</span>`;
+      }).join('')}${matchingDates.length > 4 ? `<span class="date-badge" style="background:var(--color-surface-2);color:var(--color-text-secondary);">+${matchingDates.length - 4}</span>` : ''}</div>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.matched-theme-item').forEach(item => {
+    item.onclick = () => openThemeDetail(item.dataset.theme);
+  });
+}
+
+/* ====== THEMES PAGE ====== */
+const themeFilters = {
+  genres: new Set(),
+  districts: new Set(),
+  difficultyMin: 1,
+  difficultyMax: 5,
+  playerCount: 0, // 0 = any
+  sort: 'rating',
+};
+
+function renderThemesPage() {
+  const page = document.getElementById('page-themes');
+  page.innerHTML = `
+    <div class="themes-header">
+      <h1>테마 탐색</h1>
+      <div class="themes-count" id="themes-count"></div>
+    </div>
+    <div class="themes-layout">
+      <aside class="filter-panel" aria-label="필터">
+        <div class="filter-section">
+          <h4>장르</h4>
+          <div id="genre-filters"></div>
+        </div>
+        <div class="filter-section">
+          <h4>지역</h4>
+          <div id="district-filters"></div>
+        </div>
+        <div class="filter-section">
+          <h4>난이도 (<span id="diff-label">1-5</span>)</h4>
+          <input type="range" class="range-input" id="diff-min" min="1" max="5" value="1">
+          <input type="range" class="range-input" id="diff-max" min="1" max="5" value="5">
+        </div>
+        <div class="filter-section">
+          <h4>인원 (<span id="players-label">제한 없음</span>)</h4>
+          <input type="range" class="range-input" id="players-range" min="0" max="6" value="0">
+        </div>
+        <div class="filter-section">
+          <h4>정렬</h4>
+          <select class="select" id="sort-select">
+            <option value="rating">인기순 (평점)</option>
+            <option value="difficulty">난이도순</option>
+            <option value="price">가격순</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" id="reset-filters-btn" style="width:100%;">필터 초기화</button>
+      </aside>
+      <div>
+        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('genre-filters').innerHTML = ALL_GENRES.map(g => `
+    <label class="filter-checkbox"><input type="checkbox" data-genre="${escapeHtml(g)}" ${themeFilters.genres.has(g) ? 'checked' : ''}>${escapeHtml(g)}</label>
+  `).join('');
+  document.getElementById('district-filters').innerHTML = DISTRICTS.map(d => `
+    <label class="filter-checkbox"><input type="checkbox" data-district="${escapeHtml(d)}" ${themeFilters.districts.has(d) ? 'checked' : ''}>${escapeHtml(d)}</label>
+  `).join('');
+
+  document.getElementById('diff-min').value = themeFilters.difficultyMin;
+  document.getElementById('diff-max').value = themeFilters.difficultyMax;
+  document.getElementById('players-range').value = themeFilters.playerCount;
+  document.getElementById('sort-select').value = themeFilters.sort;
+  updateFilterLabels();
+
+  page.querySelectorAll('[data-genre]').forEach(cb => {
+    cb.onchange = () => {
+      if (cb.checked) themeFilters.genres.add(cb.dataset.genre);
+      else themeFilters.genres.delete(cb.dataset.genre);
+      renderThemeGrid();
+    };
+  });
+  page.querySelectorAll('[data-district]').forEach(cb => {
+    cb.onchange = () => {
+      if (cb.checked) themeFilters.districts.add(cb.dataset.district);
+      else themeFilters.districts.delete(cb.dataset.district);
+      renderThemeGrid();
+    };
+  });
+  document.getElementById('diff-min').oninput = (e) => {
+    themeFilters.difficultyMin = Math.min(parseInt(e.target.value), themeFilters.difficultyMax);
+    document.getElementById('diff-min').value = themeFilters.difficultyMin;
+    updateFilterLabels(); renderThemeGrid();
+  };
+  document.getElementById('diff-max').oninput = (e) => {
+    themeFilters.difficultyMax = Math.max(parseInt(e.target.value), themeFilters.difficultyMin);
+    document.getElementById('diff-max').value = themeFilters.difficultyMax;
+    updateFilterLabels(); renderThemeGrid();
+  };
+  document.getElementById('players-range').oninput = (e) => {
+    themeFilters.playerCount = parseInt(e.target.value);
+    updateFilterLabels(); renderThemeGrid();
+  };
+  document.getElementById('sort-select').onchange = (e) => {
+    themeFilters.sort = e.target.value; renderThemeGrid();
+  };
+  document.getElementById('reset-filters-btn').onclick = () => {
+    themeFilters.genres.clear(); themeFilters.districts.clear();
+    themeFilters.difficultyMin = 1; themeFilters.difficultyMax = 5;
+    themeFilters.playerCount = 0; themeFilters.sort = 'rating';
+    renderThemesPage();
+  };
+
+  renderThemeGrid();
+}
+
+function updateFilterLabels() {
+  const dl = document.getElementById('diff-label');
+  if (dl) dl.textContent = `${themeFilters.difficultyMin}-${themeFilters.difficultyMax}`;
+  const pl = document.getElementById('players-label');
+  if (pl) pl.textContent = themeFilters.playerCount === 0 ? '제한 없음' : `${themeFilters.playerCount}명 가능`;
+}
+
+function applyFilters(themes) {
+  let result = themes.filter(t => {
+    if (themeFilters.genres.size > 0 && !t.genre.some(g => themeFilters.genres.has(g))) return false;
+    if (themeFilters.districts.size > 0 && !themeFilters.districts.has(t.location.district)) return false;
+    if (t.difficulty < themeFilters.difficultyMin || t.difficulty > themeFilters.difficultyMax) return false;
+    if (themeFilters.playerCount > 0 && (themeFilters.playerCount < t.playerCount.min || themeFilters.playerCount > t.playerCount.max)) return false;
+    return true;
+  });
+  if (themeFilters.sort === 'rating') result.sort((a, b) => b.rating - a.rating);
+  else if (themeFilters.sort === 'difficulty') result.sort((a, b) => a.difficulty - b.difficulty);
+  else if (themeFilters.sort === 'price') result.sort((a, b) => a.price - b.price);
+  return result;
+}
+
+function renderThemeGrid() {
+  const grid = document.getElementById('theme-grid');
+  if (!grid) return;
+  const filtered = applyFilters(MOCK_THEMES);
+  document.getElementById('themes-count').textContent = `${filtered.length}개의 테마`;
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="emoji">👹</div><h2>조건에 맞는 테마가 없어</h2><p>필터를 조금 풀어보면 깨비가 더 많은 테마를 찾아줄 거야!</p></div>`;
+    return;
+  }
+  const likes = Storage.getLikes();
+  grid.innerHTML = filtered.map(t => themeCardHtml(t, likes.includes(t.id))).join('');
+  grid.querySelectorAll('.theme-card').forEach(card => {
+    card.onclick = (e) => {
+      if (e.target.closest('.like-btn')) return;
+      openThemeDetail(card.dataset.theme);
+    };
+    const likeBtn = card.querySelector('.like-btn');
+    likeBtn.onclick = (e) => {
+      e.stopPropagation();
+      toggleLikeWithAnimation(card.dataset.theme, likeBtn);
+    };
+  });
+}
+
+const GENRE_CLASS_MAP = {
+  '공포': 'horror', '미스터리': 'mystery', '판타지': 'fantasy',
+  '어드벤처': 'adventure', '로맨스': 'romance', '추리': 'mystery',
+  'SF': 'scifi', '스릴러': 'thriller'
+};
+function themeCardHtml(t, liked) {
+  const skulls = '💀'.repeat(t.difficulty) + '🔲'.repeat(5 - t.difficulty);
+  const genreClass = 'card-genre-' + (GENRE_CLASS_MAP[t.genre[0]] || 'mystery');
+  return `
+    <div class="theme-card ${genreClass}" data-theme="${t.id}" role="button" tabindex="0">
+      <button class="like-btn ${liked ? 'liked' : ''}" aria-label="${liked ? '좋아요 해제' : '좋아요'}">${liked ? '❤️' : '🤍'}</button>
+      <div class="company">${escapeHtml(t.company)} · ${escapeHtml(t.location.district)}</div>
+      <div class="theme-name">${escapeHtml(t.themeName)}</div>
+      <div class="tags">${t.genre.map(g => `<span class="tag">${escapeHtml(g)}</span>`).join('')}</div>
+      <div class="stats">
+        <span class="stat">난이도 <span class="skulls">${skulls}</span></span>
+        <span class="stat">👥 ${t.playerCount.min}-${t.playerCount.max}명</span>
+        <span class="stat">⏱ ${t.duration}분</span>
+        <span class="stat">⭐ ${t.rating} (${t.reviewCount})</span>
+      </div>
+      <div class="price">${t.price.toLocaleString()}원/인</div>
+    </div>
+  `;
+}
+
+function toggleLikeWithAnimation(themeId, btn) {
+  const liked = Storage.toggleLike(themeId);
+  btn.classList.toggle('liked', liked);
+  btn.textContent = liked ? '❤️' : '🤍';
+  btn.setAttribute('aria-label', liked ? '좋아요 해제' : '좋아요');
+  btn.style.animation = 'none'; void btn.offsetWidth;
+  btn.style.animation = 'heart-bounce 0.4s ease';
+  if (liked) {
+    toast('좋아요에 추가했어요', 'success', 1500);
+    requestNotificationPermissionOnce();
+    checkNotifications();
+  } else {
+    toast('좋아요에서 제거했어요', 'success', 1500);
+  }
+}
+
+function openThemeDetail(themeId) {
+  const t = MOCK_THEMES.find(x => x.id === themeId);
+  if (!t) return;
+  const liked = Storage.getLikes().includes(t.id);
+  const slots = Object.entries(t.availability).sort(([a],[b]) => a.localeCompare(b)).slice(0, 14);
+  const stars = '★'.repeat(Math.round(t.rating)) + '☆'.repeat(5 - Math.round(t.rating));
+
+  const content = document.createElement('div');
+  content.className = 'theme-detail';
+  content.innerHTML = `
+    <div class="modal-header">
+      <div>
+        <div style="font-size: 12px; color: var(--color-text-secondary);">${escapeHtml(t.company)}</div>
+        <h2>${escapeHtml(t.themeName)}</h2>
+      </div>
+      <button class="modal-close icon-btn" aria-label="닫기" onclick="Modal.close()">✕</button>
+    </div>
+    <div class="tags">${t.genre.map(g => `<span class="tag">${escapeHtml(g)}</span>`).join('')}</div>
+    <div class="meta-row" style="margin-top: 10px;">
+      <span>📍 ${escapeHtml(t.location.address)}</span>
+      <span>👥 ${t.playerCount.min}-${t.playerCount.max}명</span>
+      <span>⏱ ${t.duration}분</span>
+      <span>⚙️ 난이도 <span class="stars">${stars}</span></span>
+      <span>⭐ ${t.rating} (${t.reviewCount})</span>
+    </div>
+    <div class="desc">${escapeHtml(t.description)}</div>
+    <div style="font-weight:700;color:var(--color-accent);margin-bottom:8px;font-size:18px;">${t.price.toLocaleString()}원 / 1인</div>
+    <h4 style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;">예약 가능 일정 (가까운 14일)</h4>
+    <div class="availability-list">
+      ${slots.length === 0 ? '<span style="color:var(--color-text-secondary);font-size:13px;">현재 예약 가능 일정이 없어요</span>' : slots.map(([d, ss]) =>
+        `<span class="slot">${formatDateKR(d)} · ${ss.join(', ')}</span>`
+      ).join('')}
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="theme-like-btn">${liked ? '❤️ 좋아요 해제' : '🤍 좋아요'}</button>
+      <button class="btn btn-primary" onclick="Modal.close()">닫기</button>
+    </div>
+  `;
+  Modal.open(content);
+  document.getElementById('theme-like-btn').onclick = () => {
+    const newLiked = Storage.toggleLike(t.id);
+    toast(newLiked ? '좋아요에 추가했어요' : '좋아요에서 제거했어요', 'success', 1500);
+    Modal.close();
+    if (location.hash.startsWith('#/themes')) renderThemeGrid();
+    if (location.hash.startsWith('#/likes')) renderLikesPage();
+    if (newLiked) { requestNotificationPermissionOnce(); checkNotifications(); }
+  };
+}
+
+/* ====== LIKES PAGE ====== */
+function renderLikesPage() {
+  const page = document.getElementById('page-likes');
+  const likes = Storage.getLikes();
+  const liked = MOCK_THEMES.filter(t => likes.includes(t.id));
+  if (liked.length === 0) {
+    page.innerHTML = `
+      <div class="empty-state">
+        <div class="emoji">💜</div>
+        <h2>아직 좋아요한 테마가 없어요</h2>
+        <p style="margin-bottom:16px;">마음에 드는 테마에 하트를 눌러두면<br>예약 가능 일정이 임박할 때 깨비가 알려드릴게요</p>
+        <button class="btn btn-primary" onclick="navigate('#/themes')">✨ 테마 탐색하러 가기</button>
+      </div>`;
+    return;
+  }
+  page.innerHTML = `
+    <div class="themes-header"><h1>❤️ 좋아요한 테마</h1><div class="themes-count">${liked.length}개</div></div>
+    <div class="theme-grid">${liked.map(t => themeCardHtml(t, true)).join('')}</div>
+  `;
+  page.querySelectorAll('.theme-card').forEach(card => {
+    card.onclick = (e) => {
+      if (e.target.closest('.like-btn')) return;
+      openThemeDetail(card.dataset.theme);
+    };
+    const likeBtn = card.querySelector('.like-btn');
+    likeBtn.onclick = (e) => {
+      e.stopPropagation();
+      Storage.toggleLike(card.dataset.theme);
+      renderLikesPage();
+      toast('좋아요에서 제거했어요', 'success', 1500);
+    };
+  });
+}
+
+/* ====== NOTIFICATIONS ====== */
+function requestNotificationPermissionOnce() {
+  const s = Storage.getSettings();
+  if (s.notificationsRequested) return;
+  if (typeof Notification === 'undefined') return;
+  s.notificationsRequested = true;
+  Storage.saveSettings(s);
+  if (Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+function checkNotifications() {
+  const likes = Storage.getLikes();
+  const today = new Date(); today.setHours(0,0,0,0);
+  const existing = Storage.getNotifications();
+  const recentMs = 24 * 60 * 60 * 1000;
+  let added = 0;
+
+  likes.forEach(themeId => {
+    const theme = MOCK_THEMES.find(t => t.id === themeId);
+    if (!theme) return;
+    Object.keys(theme.availability).forEach(dateStr => {
+      const d = new Date(dateStr + 'T00:00:00');
+      const diff = Math.ceil((d - today) / 86400000);
+      if (diff >= 1 && diff <= 3) {
+        const dupe = existing.find(n => n.themeId === themeId && n.date === dateStr && (Date.now() - n.createdAt) < recentMs);
+        if (!dupe) {
+          const n = {
+            id: generateUUID(), themeId, date: dateStr,
+            title: `${theme.themeName} (${theme.company})`,
+            message: `${formatDateKR(dateStr)} (${diff}일 후) 예약 가능해요!`,
+            createdAt: Date.now(), read: false,
+          };
+          Storage.addNotification(n);
+          added++;
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            try { new Notification('🎯 방깨비 알림', { body: `${theme.themeName} - ${formatDateKR(dateStr)} 예약 가능!`, tag: n.id }); } catch (e) {}
+          }
+        }
+      }
+    });
+  });
+
+  updateNotifBadge();
+  return added;
+}
+
+function updateNotifBadge() {
+  const list = Storage.getNotifications();
+  const unread = list.filter(n => !n.read).length;
+  const badge = document.getElementById('notif-badge');
+  if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 9 ? '9+' : String(unread); }
+  else badge.style.display = 'none';
+}
+
+function renderNotifDropdown() {
+  const el = document.getElementById('notif-dropdown');
+  const list = Storage.getNotifications().slice().sort((a,b) => b.createdAt - a.createdAt).slice(0, 10);
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding:24px;"><div class="emoji">🔮</div><div>새 알림이 없어요</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map(n => `
+    <div class="notif-item ${n.read ? 'read' : 'unread'}" data-id="${n.id}" data-theme="${n.themeId}" role="menuitem" tabindex="0">
+      <div class="dot"></div>
+      <div class="body">
+        <div class="title">${escapeHtml(n.title)}</div>
+        <div class="meta">${escapeHtml(n.message)}</div>
+      </div>
+    </div>
+  `).join('') + `<div style="padding:8px;text-align:center;"><button class="btn btn-ghost" id="notif-clear-btn">모두 읽음 처리</button></div>`;
+
+  el.querySelectorAll('.notif-item').forEach(item => {
+    item.onclick = () => {
+      const list2 = Storage.getNotifications();
+      const target = list2.find(x => x.id === item.dataset.id);
+      if (target) { target.read = true; Storage.saveNotifications(list2); }
+      el.classList.remove('active');
+      updateNotifBadge();
+      openThemeDetail(item.dataset.theme);
+    };
+  });
+  const clearBtn = document.getElementById('notif-clear-btn');
+  if (clearBtn) clearBtn.onclick = () => {
+    const list2 = Storage.getNotifications();
+    list2.forEach(n => n.read = true);
+    Storage.saveNotifications(list2);
+    updateNotifBadge(); renderNotifDropdown();
+  };
+}
+
+function renderNotificationsPage() {
+  const page = document.getElementById('page-notifications');
+  const list = Storage.getNotifications().slice().sort((a,b) => b.createdAt - a.createdAt);
+  // mark all as read when entering page
+  list.forEach(n => n.read = true);
+  Storage.saveNotifications(list);
+  updateNotifBadge();
+
+  if (list.length === 0) {
+    page.innerHTML = `<div class="empty-state"><div class="emoji">🔮</div><h2>아직 알림이 없어요</h2><p>좋아요한 테마의 예약이 임박하면 깨비가 여기서 알려드릴게요</p></div>`;
+    return;
+  }
+  page.innerHTML = `
+    <div class="themes-header"><h1>🔔 알림</h1><div class="themes-count">${list.length}개</div></div>
+    <div>${list.map(n => `
+      <div class="recent-meeting-item" data-theme="${n.themeId}" role="button" tabindex="0">
+        <div>
+          <div style="font-weight:600;">${escapeHtml(n.title)}</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);">${escapeHtml(n.message)}</div>
+        </div>
+        <span style="color:var(--color-text-secondary);">→</span>
+      </div>`).join('')}</div>
+  `;
+  page.querySelectorAll('.recent-meeting-item[data-theme]').forEach(el => el.onclick = () => openThemeDetail(el.dataset.theme));
+}
+
+/* ====== THEME TOGGLE ====== */
+function applyTheme() {
+  const s = Storage.getSettings();
+  document.body.classList.toggle('light-mode', s.theme === 'light');
+  document.getElementById('theme-toggle').textContent = s.theme === 'light' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const s = Storage.getSettings();
+  s.theme = s.theme === 'light' ? 'dark' : 'light';
+  Storage.saveSettings(s);
+  applyTheme();
+}
+
+
+/* ====== INIT ====== */
+function init() {
+  applyTheme();
+  setupHomeForm();
+  Router.start();
+
+  document.getElementById('theme-toggle').onclick = toggleTheme;
+
+  const notifBtn = document.getElementById('notif-btn');
+  const notifDropdown = document.getElementById('notif-dropdown');
+  notifBtn.onclick = (e) => {
+    e.stopPropagation();
+    const isActive = notifDropdown.classList.toggle('active');
+    if (isActive) renderNotifDropdown();
+  };
+  document.addEventListener('click', (e) => {
+    if (!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
+      notifDropdown.classList.remove('active');
+    }
+  });
+
+  checkNotifications();
+  updateNotifBadge();
+
+  // Periodic notification check (every 5 min)
+  setInterval(checkNotifications, 5 * 60 * 1000);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
